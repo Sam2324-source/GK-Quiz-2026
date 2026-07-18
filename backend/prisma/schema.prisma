@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Student {
+  id             Int      @id @default(autoincrement())
+  fullName       String
+  grade          Int
+  schoolName     String
+  email          String   @unique
+  mobile         String   @unique
+  password       String
+  termsAccepted  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  attempts       QuizAttempt[]
+  certificates   Certificate[]
+}
+
+model QuizConfig {
+  id        Int      @id @default(autoincrement())
+  quizDate  DateTime
+  startTime DateTime
+  endTime   DateTime
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Question {
+  id             Int      @id @default(autoincrement())
+  questionText   String
+  optionA        String
+  optionB        String
+  optionC        String
+  optionD        String
+  correctAnswer  String
+  difficulty     String
+  topic          String
+  createdAt      DateTime @default(now())
+  answers        Answer[]
+}
+
+model QuizAttempt {
+  id                Int       @id @default(autoincrement())
+  studentId         Int
+  student           Student   @relation(fields: [studentId], references: [id])
+  startTime         DateTime
+  endTime           DateTime?
+  score             Int       @default(0)
+  percentage        Float     @default(0)
+  totalQuestions    Int       @default(50)
+  answeredQuestions Int       @default(0)
+  isCompleted       Boolean   @default(false)
+  timeTaken         Int       @default(0)
+  createdAt         DateTime  @default(now())
+  answers           Answer[]
+  certificate       Certificate?
+}
+
+model Answer {
+  id             Int          @id @default(autoincrement())
+  attemptId      Int
+  attempt        QuizAttempt  @relation(fields: [attemptId], references: [id])
+  questionId     Int
+  question       Question     @relation(fields: [questionId], references: [id])
+  selectedAnswer String?
+  isCorrect      Boolean      @default(false)
+}
+
+model Certificate {
+  id              Int         @id @default(autoincrement())
+  certificateId   String      @unique @default(uuid())
+  studentId       Int
+  student         Student     @relation(fields: [studentId], references: [id])
+  attemptId       Int         @unique
+  attempt         QuizAttempt @relation(fields: [attemptId], references: [id])
+  score           Int
+  percentage      Float
+  issuedAt        DateTime    @default(now())
+}
